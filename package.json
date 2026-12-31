@@ -1,7 +1,7 @@
 {
   "name": "cron-converter-u2q",
   "version": "2.1.0",
-  "description": "Convert crontab expressions between Unix and Quartz formats — validate, describe in plain English, and compute next run times. Zero dependencies.",
+  "description": "Unix to Quartz cron converter — convert cron expressions between Unix and Quartz in both directions, validate them, describe them in plain English, and compute next run times. Zero dependencies.",
   "main": "lib/index.js",
   "bin": {
     "cron-u2q": "lib/cli.js"
@@ -35,6 +35,9 @@
     "quartz-cron",
     "quartz-scheduler",
     "cron-to-quartz",
+    "unix-to-quartz",
+    "unix2quartz",
+    "quartz-converter",
     "cron-expression",
     "cron-convert",
     "cron-converter",

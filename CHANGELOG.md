@@ -9,6 +9,24 @@ and this project adheres to
 > This changelog was introduced retroactively with 1.7.0. Entries for earlier
 > releases are reconstructed from the git history and npm publish dates.
 
+## [Unreleased]
+
+### Added
+
+- **`unix-to-quartz`**, a search-friendly alias package under
+  `alias/unix-to-quartz/`. It re-exports this library unchanged and depends on
+  it rather than duplicating any code, so both names stay in lockstep from one
+  repository. Published on its own with `npm publish` from that directory.
+- `docs/launch-article-draft.md` is tracked now that `docs` has left
+  `.gitignore`, and is marked ready to publish.
+
+### Changed
+
+- The package `description` opens with "Unix to Quartz cron converter", and
+  `unix-to-quartz`, `unix2quartz` and `quartz-converter` joined `keywords`.
+  npm reads both from the published manifest, so the listing only picks this up
+  on the next release.
+
 ## [2.1.0] - 2026-12-31
 
 ### Added

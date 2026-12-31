@@ -84,6 +84,16 @@ yarn add cron-converter-u2q       # yarn
 pnpm add cron-converter-u2q       # pnpm
 ```
 
+### Under a different name
+
+`unix-to-quartz` is this same library published under a second name — the same
+repository, the same releases, an unchanged re-export of the API above. It
+exists because "unix to quartz" is the phrase people actually search for, and
+the canonical name predates that. Install whichever reads better to you; the one
+difference is that the alias depends on `cron-converter-u2q` instead of
+containing the code, so if a literal zero-dependency install graph matters,
+install `cron-converter-u2q`.
+
 ## Quick start
 
 All four jobs, one file:

@@ -1,0 +1,54 @@
+{
+  "name": "unix-to-quartz",
+  "version": "1.0.0",
+  "description": "Unix to Quartz cron converter — converts cron expressions between Unix and Quartz in both directions, validates, describes in plain English, computes next runs. Same API as cron-converter-u2q.",
+  "main": "index.js",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs",
+      "require": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "README.md"
+  ],
+  "keywords": [
+    "unix-to-quartz",
+    "unix2quartz",
+    "cron-to-quartz",
+    "cron",
+    "crontab",
+    "quartz",
+    "quartz-cron",
+    "cron-expression",
+    "cron-converter",
+    "spring",
+    "aws-eventbridge",
+    "validate",
+    "human-readable",
+    "next-run"
+  ],
+  "author": "BitBundler <rahu619@gmail.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/rahu619/cron-converter-u2q#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rahu619/cron-converter-u2q.git",
+    "directory": "alias/unix-to-quartz"
+  },
+  "bugs": {
+    "url": "https://github.com/rahu619/cron-converter-u2q/issues"
+  },
+  "dependencies": {
+    "cron-converter-u2q": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
