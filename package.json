@@ -20,9 +20,10 @@
     "src/"
   ],
   "scripts": {
-    "build": "tsc && tsc -p tsconfig.esm.json",
+    "build": "node -e \"require('fs').rmSync('lib',{recursive:true,force:true})\" && tsc && tsc -p tsconfig.esm.json && node -e \"require('fs').writeFileSync('lib/esm/package.json',JSON.stringify({type:'module'})+'\\n')\" && node scripts/verify-build.js",
     "test": "jest --no-watchman --coverage",
-    "lint": "npx eslint src/**/*.ts --fix"
+    "lint": "eslint src --ext .ts --max-warnings 0",
+    "lint:fix": "eslint src --ext .ts --fix"
   },
   "author": "BitBundler <rahu619@gmail.com>",
   "keywords": [

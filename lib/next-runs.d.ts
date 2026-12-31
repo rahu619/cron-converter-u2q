@@ -1,4 +1,4 @@
-import type { CronLocale } from './locales/types';
+import type { CronLocale } from './locales/types.js';
 export interface NextRunOptions {
     /**
      * A registered locale ID (e.g. "de") or a CronLocale object.

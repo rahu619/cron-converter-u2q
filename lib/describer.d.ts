@@ -1,4 +1,4 @@
-import type { CronLocale } from "./locales/types";
+import type { CronLocale } from "./locales/types.js";
 export type { CronLocale };
 export interface DescriberOptions {
     /** Use 24-hour clock format (e.g. "At 14:30"). Overrides the locale's default. */
@@ -27,4 +27,7 @@ export declare class CronDescriberU2Q {
     private static combineDescriptions;
     private static isStepOrRange;
     private static capitalize;
+    private static lowercaseFirst;
+    /** `A-B`. Kept separate from resolveValue, which would treat the whole token as one value. */
+    private static describeRange;
 }

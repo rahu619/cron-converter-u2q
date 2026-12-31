@@ -1,2 +1,2 @@
-import type { CronLocale } from './types';
+import type { CronLocale } from './types.js';
 export declare const en: CronLocale;

@@ -1,8 +1,8 @@
-import { ExpressionHelper as helper } from "./helper";
-import { CronValidatorU2Q } from "./validator";
-import { CronConverterU2Q } from "./converter";
-import { en, getLocale } from "./locales/index";
-import type { CronLocale } from "./locales/types";
+import { ExpressionHelper as helper } from "./helper.js";
+import { CronValidatorU2Q } from "./validator.js";
+import { CronConverterU2Q } from "./converter.js";
+import { en, getLocale } from "./locales/index.js";
+import type { CronLocale } from "./locales/types.js";
 
 export type { CronLocale };
 
@@ -128,9 +128,12 @@ export class CronDescriberU2Q {
     }
 
     const minDesc = this.describeMinute(minute, locale, true);
-    const hourDesc = this.isSimpleNumeric(hour)
+    let hourDesc = this.isSimpleNumeric(hour)
       ? this.describeTime(hour, "0", options, locale)
       : this.describeHour(hour, locale);
+    // The minute clause opens the sentence, so the hour clause continues it:
+    // "Every 5 minutes at 9:00 AM", not "Every 5 minutes At 9:00 AM".
+    if (minDesc) hourDesc = this.lowercaseFirst(hourDesc);
     return [minDesc, hourDesc].filter(Boolean).join(" ");
   }
 
@@ -175,6 +178,9 @@ export class CronDescriberU2Q {
     );
     if (!desc) return "";
     if (this.isStepOrRange(desc, locale)) return desc;
+    // "3 days before the last day" is already a full phrase; "on the" would
+    // make it "on the 3 days before the last day".
+    if (dom.startsWith("L-")) return `${locale.tokens.on} ${desc} ${locale.tokens.ofTheMonth}`;
     return `${locale.tokens.onThe} ${desc} ${locale.tokens.ofTheMonth}`;
   }
 
@@ -224,12 +230,19 @@ export class CronDescriberU2Q {
         if (start === "*" || start === "0") {
           return `${locale.tokens.every} ${step} ${unit}`;
         }
-        const startDesc = this.resolveValue(start, config, locale);
-        return `${locale.tokens.every} ${step} ${unit} ${locale.tokens.startingFrom} ${startDesc}`;
+        // "8-17/2" steps through a bounded range, so the range needs its own
+        // phrase; resolveValue would print "8-17" verbatim.
+        if (start.includes("-")) {
+          return `${locale.tokens.every} ${step} ${unit} ${this.describeRange(start, config, locale)}`;
+        }
+        return `${locale.tokens.every} ${step} ${unit} ${locale.tokens.startingFrom} ${this.resolveValue(start, config, locale)}`;
+      }
+      // "L-3" is one token, not a range: the dash must not be split away from it.
+      if (part.startsWith("L-")) {
+        return this.resolveValue(part, config, locale);
       }
       if (part.includes("-")) {
-        const [start, end] = part.split("-");
-        return `${locale.tokens.from} ${this.resolveValue(start, config, locale)} ${locale.tokens.to} ${this.resolveValue(end, config, locale)}`;
+        return this.describeRange(part, config, locale);
       }
       return this.resolveValue(part, config, locale);
     });
@@ -296,5 +309,15 @@ export class CronDescriberU2Q {
 
   private static capitalize(s: string): string {
     return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  private static lowercaseFirst(s: string): string {
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+
+  /** `A-B`. Kept separate from resolveValue, which would treat the whole token as one value. */
+  private static describeRange(value: string, config: FieldConfig, locale: CronLocale): string {
+    const [start, end] = value.split("-");
+    return `${locale.tokens.from} ${this.resolveValue(start, config, locale)} ${locale.tokens.to} ${this.resolveValue(end, config, locale)}`;
   }
 }

@@ -664,3 +664,26 @@ describe("getNextRuns: sparse schedules and DST transitions", () => {
   });
 });
 
+describe("Describer: day modifiers and compound fields", () => {
+  // "L-3" used to be split on the dash and described as a range: "from last day to 3rd".
+  test("L-<n> reads as an offset from the last day", () => {
+    expect(describer.describeQuartz("0 0 0 L-3 * ? *")).toBe(
+      "At midnight on 3 days before the last day of the month"
+    );
+  });
+
+  // A step whose start is a range used to print the range verbatim: "starting from 8-17".
+  test("a step over a bounded range names both bounds", () => {
+    expect(describer.describeQuartz("0 0 8-17/2 ? * SUN")).toBe("Every 2 hours from 8 to 17 on Sunday");
+  });
+
+  // The minute clause opens the sentence, so the hour clause must not start capitalised.
+  test("minute step plus hour range", () => {
+    expect(describer.describeUnix("*/2 9-17 * * *")).toBe("Every 2 minutes from 9 to 17");
+  });
+
+  test("minute step plus pinned hour", () => {
+    expect(describer.describeUnix("*/5 9 * * *")).toBe("Every 5 minutes at 9:00 AM");
+  });
+});
+

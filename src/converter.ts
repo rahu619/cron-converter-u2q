@@ -1,5 +1,5 @@
-import { ExpressionHelper as helper } from './helper';
-import { CronValidatorU2Q } from './validator';
+import { ExpressionHelper as helper } from './helper.js';
+import { CronValidatorU2Q } from './validator.js';
 
 export class CronConverterU2Q {
     /**

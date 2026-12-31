@@ -38,20 +38,22 @@ The fastest way to get a feel for the package is throwing an expression at its
 CLI — no install step, `npx` fetches it for you:
 
 ```bash
-npx cron-u2q "*/15 * * * *"
-npx cron-u2q "0 0 12 ? * 2#1 *" --count 2
-npx cron-u2q "@daily"
+npx cron-converter-u2q "*/15 * * * *"
+npx cron-converter-u2q "0 0 12 ? * 2#1 *" --count 2
+npx cron-converter-u2q "@daily"
 ```
 
 One command prints the detected format, validity in both dialects, the
 converted expression, an English description, and the next run times —
 everything the library knows about your expression, at a glance.
 
+Prefer to poke at it in a browser? The [web playground](https://rahu619.github.io/cron-converter-u2q/)
+runs this same library: a Unix box and a Quartz box that stay in sync as you
+type, with the description and next runs for whichever side you're editing.
+
 > [!TIP]
 > Use `--count <n>` to control how many next runs are printed (default 3), and
 > `--from <ISO date>` to evaluate the schedule from a specific point in time.
-> The command used to be called `cron-converter-u2q`; it was renamed to
-> `cron-u2q` because it's shorter to type. Same package.
 
 ## Why cron-converter-u2q?
 
@@ -68,7 +70,7 @@ covers the whole problem. Here's what each one does:
 | Zero runtime dependencies | ✅ | ✅ | ✅ | ✅ |
 
 > [!NOTE]
-> The comparison reflects each package's published scope as of August 2026.
+> The comparison reflects each package's published scope as of December 2026.
 > If one of them has since grown a capability, open an issue and the table
 > gets updated.
 
@@ -82,7 +84,7 @@ yarn add cron-converter-u2q       # yarn
 pnpm add cron-converter-u2q       # pnpm
 ```
 
-## Quick Start
+## Quick start
 
 All four jobs, one file:
 
@@ -105,7 +107,7 @@ console.log(CronConverterU2Q.unixToQuartz('@monthly')); // "0 0 0 1 * ? *"
 
 // 2. Describe a schedule in plain English
 console.log(CronDescriberU2Q.describeUnix('30 9 * * 1-5')); // "At 9:30 AM from Monday to Friday"
-console.log(CronDescriberU2Q.describeQuartz('0 0 12 ? * 2#1 *')); // "At noon on the 1st Monday of every month"
+console.log(CronDescriberU2Q.describeQuartz('0 0 12 ? * 2#1 *')); // "At noon on 1st Monday"
 
 // Prefer 24-hour clocks? Say so.
 console.log(CronDescriberU2Q.describeUnix('30 14 * * *', { use24HourTimeFormat: true })); // "At 14:30"
@@ -118,9 +120,9 @@ console.log(nextRuns.map((date) => date.toISOString()));
 const isValid = CronValidatorU2Q.isValidUnix('60 * * * *'); // false — there is no minute 60
 ```
 
-## Supported Formats
+## Supported formats
 
-### Unix Cron
+### Unix cron
 
 The classic. Five fields:
 
@@ -128,9 +130,17 @@ The classic. Five fields:
 
 - Day-of-week values are `0-7` in this package, where both `0` and `7`
   represent Sunday (cron has never quite made up its mind).
-- When both day-of-month and day-of-week are restricted, Unix uses OR semantics.
+- When both day-of-month and day-of-week are restricted, Unix uses OR
+  semantics: `0 12 1 * 1` fires at noon on the 1st of the month *and* on every
+  Monday.
 
-### Quartz Cron
+A few worth keeping in your back pocket:
+
+* `*/15 9-17 * * 1-5` - every 15 minutes during business hours, Monday through Friday
+* `0 12 1,15 * *` - at 12:00 PM on the 1st and 15th of each month
+* `@daily` - every day at midnight
+
+### Quartz cron
 
 Six or seven fields, with seconds up front:
 
@@ -141,9 +151,16 @@ Six or seven fields, with seconds up front:
 - Quartz uses `?` to mark one of day-of-month or day-of-week as intentionally
   unspecified.
 - Quartz supports `L`, `W`, and `#` in the day fields — last day of month,
-  nearest weekday, "the 2nd Friday", and friends.
+  nearest weekday, "the 2nd Friday", and friends. `L-3` means three days before
+  the last day.
 
-## API Reference
+The ones people copy around:
+
+* `0 0 12 ? * 2#1 *` - at 12:00 PM on the first Monday of every month
+* `0 0 0 L * ? *` - at midnight on the last day of every month
+* `0 15 10 ? * 6L *` - at 10:15 AM on the last Friday of every month
+
+## API reference
 
 ### Conversion
 
@@ -164,13 +181,19 @@ Conversion rules worth knowing:
 - `unixToQuartz` always emits exactly one `?` between day-of-month and
   day-of-week, as the Quartz spec requires. When both Unix fields are `*`,
   the day-of-week field becomes `?` (the schedule still runs every day).
+- The optional second argument sets the Quartz year:
+  `unixToQuartz('0 0 * * *', '2027')` gives `"0 0 0 * * ? 2027"`. Left off, it
+  emits `*`.
 - Unix day-of-week ranges and steps that reach Sunday via the `7` alias
   (e.g. `5-7`, `1/2`) are converted to the equivalent Quartz day sets.
 - `quartzToUnix` requires the Quartz second field to be `0`. Unix cron has
   no second resolution, so any other value throws instead of silently
   changing the schedule's frequency.
+- An expression that constrains *both* day-of-month and day-of-week validates
+  as Unix but throws on conversion. Quartz has no OR across those two fields,
+  so there is nothing honest to emit.
 
-#### @-Macro Support
+#### @-macro support
 
 The standard Unix macros are first-class — `unixToQuartz`, `validateUnix`,
 `isValidUnix`, and `describeUnix` all accept them.
@@ -182,6 +205,9 @@ The standard Unix macros are first-class — `unixToQuartz`, `validateUnix`,
 | `@weekly` | `0 0 * * 0` |
 | `@daily` / `@midnight` | `0 0 * * *` |
 | `@hourly` | `0 * * * *` |
+
+`@reboot` is the exception. It names an event rather than a schedule, so it
+throws instead of inventing a row for it.
 
 ### Validation
 
@@ -209,13 +235,17 @@ try {
 ```typescript
 import { CronDescriberU2Q } from 'cron-converter-u2q';
 
-CronDescriberU2Q.describeUnix('*/15 * * * *');
-CronDescriberU2Q.describeUnix('0 0 * * *');
-CronDescriberU2Q.describeQuartz('0 0 0 L * ?');
-CronDescriberU2Q.describeUnix('30 14 * * *', { use24HourTimeFormat: true });
+CronDescriberU2Q.describeUnix('*/15 * * * *');  // "Every 15 minutes"
+CronDescriberU2Q.describeUnix('0 0 * * *');     // "At midnight"
+CronDescriberU2Q.describeQuartz('0 0 0 L * ?'); // "At midnight on the last day of the month"
+CronDescriberU2Q.describeUnix('30 14 * * *', { use24HourTimeFormat: true }); // "At 14:30"
 ```
 
-### Next Runs
+Unlike `validate*`, the describer never throws. An expression that fails
+validation comes back as `"Invalid Unix cron expression"` (or `"Invalid Quartz
+cron expression"`) so it can drop straight into a table cell or a tooltip.
+
+### Next runs
 
 `getNextRuns(expression, count, fromDate?, options?)` returns the next matching run times as `Date` objects.
 
@@ -245,38 +275,14 @@ getNextRuns('0 9 * * *', 1, new Date(), { locale: 'de', timezone: 'UTC' });
 const previousRuns = getPreviousRuns('*/15 * * * *', 3, new Date(), { locale: 'de' });
 ```
 
-### Descriptions (i18n)
+### The CLI
 
-Descriptions are locale-driven — pass the `locale` option and the wording
-follows. Only `en` (English) ships built in; for anything else, register a
-locale (see [Custom Locales](#custom-locales) below).
+The `npx` commands near the top of this file are the whole interface: one
+expression, and the printout described there. Options are `-n, --count
+<number>`, `--from <date>` and `-h, --help`; run with `--help` for the rest.
 
-```typescript
-import { CronDescriberU2Q } from 'cron-converter-u2q';
-
-// English (default)
-CronDescriberU2Q.describeUnix('0 9 * * 1-5');
-// "At 9:00 AM from Monday to Friday"
-
-// 24-hour format
-CronDescriberU2Q.describeUnix('0 9 * * 1-5', { use24HourTimeFormat: true });
-// "At 09:00 from Monday to Friday"
-```
-
-### CLI
-
-The package ships a CLI named `cron-u2q` for the "I just need to check one
-expression" moments:
-
-```bash
-npx cron-u2q "*/15 * * * *"
-npx cron-u2q "0 0 12 ? * 2#1 *" --count 2
-npx cron-u2q "@daily"
-```
-
-Options: `-n, --count <number>`, `--from <date>`, `-h, --help`. Run
-`npx cron-u2q --help` for the full list — and if the package is already
-installed in your project, drop the `npx`.
+`npx` takes the package name. Once installed as a dependency, the command
+itself is the shorter `cron-u2q`, which is what scripts and CI should invoke.
 
 ## Compatibility
 
@@ -296,26 +302,26 @@ installed in your project, drop the `npx`.
 * Validation enforces the Unix and Quartz field rules this package supports — nothing more exotic.
 * Descriptions ship in `en` (English) only; register another language with `registerLocale` or `loadLocale`, optionally carrying a `timezone` so one locale governs both wording and clock offset.
 
-## Examples
-
-Some expressions worth keeping in your back pocket:
-
-### Unix Cron
-
-* `*/15 9-17 * * 1-5` - every 15 minutes during business hours, Monday through Friday
-* `0 12 1,15 * *` - at 12:00 PM on the 1st and 15th of each month
-* `@daily` - every day at midnight
-
-### Quartz Cron
-
-* `0 0 12 ? * 2#1 *` - at 12:00 PM on the first Monday of every month
-* `0 0 0 L * ? *` - at midnight on the last day of every month
-* `0 15 10 ? * 6L *` - at 10:15 AM on the last Friday of every month
-
-## Custom Locales
+## Custom locales
 
 Only `en` ships built in. Any other language starts life as a locale object —
-either load one from a JSON file or pass it inline.
+either load one from a JSON file or pass it inline. Descriptions follow the
+locale you pass in `DescriberOptions.locale`, as an ID or the object itself:
+
+```typescript
+import { CronDescriberU2Q } from 'cron-converter-u2q';
+
+// English (default)
+CronDescriberU2Q.describeUnix('0 9 * * 1-5');
+// "At 9:00 AM from Monday to Friday"
+
+// 24-hour format
+CronDescriberU2Q.describeUnix('0 9 * * 1-5', { use24HourTimeFormat: true });
+// "At 09:00 from Monday to Friday"
+
+// A registered locale, once one exists
+CronDescriberU2Q.describeUnix('*/5 * * * *', { locale: 'de' }); // "Jede 5 Minuten"
+```
 
 ### Loading from a JSON file (Node.js)
 
@@ -460,7 +466,7 @@ const unix = CronConverterU2Q.quartzToUnix('0 0 12 ? * 2 *'); // "0 12 * * 1"
 const scheduled = `0 ${unix}`;                                 // "0 0 12 * * 1"
 ```
 
-## Feedback & Contributing
+## Feedback & contributing
 
 Issues and pull requests are welcome. If something converts wrongly, describes
 awkwardly, or blows up unexpectedly, open an issue — that's how this package

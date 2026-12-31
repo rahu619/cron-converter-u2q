@@ -1,4 +1,4 @@
-import { ExpressionHelper } from './helper';
+import { ExpressionHelper } from './helper.js';
 
 class FieldValidator {
   constructor(

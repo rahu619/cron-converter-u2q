@@ -1,5 +1,5 @@
-import { en } from './en';
-import type { CronLocale } from './types';
+import { en } from './en.js';
+import type { CronLocale } from './types.js';
 
 export type { CronLocale };
 export { en };
@@ -7,7 +7,7 @@ export { en };
 const BUILT_IN_LOCALES: Record<string, CronLocale> = { en };
 
 /**
- * Returns a built-in locale by its ID, e.g. "en" or "es".
+ * Returns a built-in locale by its ID, e.g. "en".
  * Throws if the locale is not registered.
  */
 export function getLocale(id: string): CronLocale {

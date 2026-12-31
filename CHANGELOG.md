@@ -9,6 +9,46 @@ and this project adheres to
 > This changelog was introduced retroactively with 1.7.0. Entries for earlier
 > releases are reconstructed from the git history and npm publish dates.
 
+## [Unreleased]
+
+### Fixed
+
+- **ESM entry point.** `import 'cron-converter-u2q'` failed with
+  `ERR_MODULE_NOT_FOUND`: the ESM build emitted extensionless relative imports
+  and had no `lib/esm/package.json` marking it `"type": "module"`, so it only
+  ever resolved inside a bundler. `require()` was unaffected, which is why the
+  README could claim ESM support while Node itself said otherwise.
+- `npm run lint` covered only `src/*/*.ts`. npm scripts run under `sh`, which
+  does not expand `**`, so every top-level source file — `converter.ts`,
+  `next-runs.ts`, and the rest — was silently skipped, in CI too. It now lints
+  all of `src/` and fails on warnings; `npm run lint:fix` keeps the repairing
+  behaviour the old script had.
+- Descriptions for `L-<n>` were split on the dash and read as a range
+  (`"At midnight from last day to 3rd"`), which also left the
+  `daysBeforeLastDay` token unreachable for every locale. A range inside a step
+  printed verbatim (`"starting from 8-17"`), and a minute step followed by an
+  hour clause capitalised mid-sentence (`"Every 5 minutes At 9:00 AM"`).
+- The published tarball contained `lib/locales/es.js` with no matching source
+  and no registration: `getLocale('es')` threw while 3.5 kB of Spanish shipped
+  along with it.
+
+### Changed
+
+- `npm run build` deletes `lib/` before compiling, so build output whose source
+  is gone cannot survive a rebuild, and ends with `scripts/verify-build.js`,
+  which loads both entry points out of `lib/` — the one class of bug jest can't
+  see, because it runs the TypeScript sources rather than the artifacts.
+- Relative imports in `src/` carry the `.js` extension now; that is what makes
+  the ESM build valid Node ESM.
+- README: the `npx` examples name the package again (`npx cron-u2q` 404s — 2.0.0
+  renamed the binary, not the package), the
+  `describeQuartz('0 0 12 ? * 2#1 *')` output is corrected, the
+  day-of-month-*and*-day-of-week throw and `unixToQuartz`'s year argument are
+  documented, the web playground is linked, and the two locale sections are
+  merged into one.
+- `types/index.d.ts` is gone. It was hand-written against the 1.x API;
+  `lib/index.d.ts` is generated and is the only type surface.
+
 ## [2.0.0] - 2026-08-20
 
 ### Changed

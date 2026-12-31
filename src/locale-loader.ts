@@ -1,5 +1,5 @@
-import { registerLocale } from './locales/index';
-import type { CronLocale } from './locales/types';
+import { registerLocale } from './locales/index.js';
+import type { CronLocale } from './locales/types.js';
 
 /**
  * JSON-serializable locale definition accepted by loadLocale.

@@ -1,4 +1,4 @@
-import type { CronLocale } from './locales/types';
+import type { CronLocale } from './locales/types.js';
 /**
  * JSON-serializable locale definition accepted by loadLocale.
  *

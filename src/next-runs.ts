@@ -1,7 +1,7 @@
-import { ExpressionHelper as helper } from './helper';
-import { CronValidatorU2Q } from './validator';
-import { getLocale } from './locales/index';
-import type { CronLocale } from './locales/types';
+import { ExpressionHelper as helper } from './helper.js';
+import { CronValidatorU2Q } from './validator.js';
+import { getLocale } from './locales/index.js';
+import type { CronLocale } from './locales/types.js';
 
 type CronKind = 'unix' | 'quartz';
 

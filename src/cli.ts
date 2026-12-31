@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { CronConverterU2Q, CronDescriberU2Q, CronValidatorU2Q, getNextRuns } from './index';
+import { CronConverterU2Q, CronDescriberU2Q, CronValidatorU2Q, getNextRuns } from './index.js';
 
 type CronFormat = 'unix' | 'quartz';
 
@@ -129,9 +129,9 @@ Options:
   -h, --help             Show this help message
 
 Examples:
-  npx cron-u2q "*/15 * * * *"
-  npx cron-u2q "0 0 12 ? * 2#1 *"
-  npx cron-u2q "@daily" --count 5`);
+  npx cron-converter-u2q "*/15 * * * *"
+  npx cron-converter-u2q "0 0 12 ? * 2#1 *"
+  npx cron-converter-u2q "@daily" --count 5`);
 }
 
 main();
