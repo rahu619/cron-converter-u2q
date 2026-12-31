@@ -1,6 +1,6 @@
 {
   "name": "cron-converter-u2q",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Convert crontab expressions between Unix and Quartz formats — validate, describe in plain English, and compute next run times. Zero dependencies.",
   "main": "lib/index.js",
   "bin": {

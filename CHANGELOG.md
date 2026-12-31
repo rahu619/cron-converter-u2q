@@ -9,7 +9,16 @@ and this project adheres to
 > This changelog was introduced retroactively with 1.7.0. Entries for earlier
 > releases are reconstructed from the git history and npm publish dates.
 
-## [Unreleased]
+## [2.1.0] - 2026-12-31
+
+### Added
+
+- A [web playground](https://rahu619.github.io/cron-converter-u2q/) for the
+  converter — type an expression, see the other dialect, the plain-English
+  description and the next runs, without installing anything. Built from the
+  published package rather than a second implementation, and deployed by
+  `.github/workflows/pages.yml`. Not part of the npm tarball; it lives in
+  `web/` with its own `package.json`.
 
 ### Fixed
 
